@@ -1,4 +1,4 @@
-# Public/FieldOps.ps1 — Field operations: add, get, remove, update, code, toggle display
+﻿# Public/FieldOps.ps1 — Field operations: add, get, remove, update, code, toggle display
 
 function Add-WordField {
     <#
@@ -33,7 +33,7 @@ function Add-WordField {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordField'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeVal = Resolve-EnumValue -Map $script:WD_FIELD_TYPE -Key $FieldType
 
@@ -82,7 +82,7 @@ function Get-WordField {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordField'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('FieldIndex')) {
         $field = $doc.Fields($FieldIndex)
@@ -143,7 +143,7 @@ function Remove-WordField {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordField'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $field = $doc.Fields($FieldIndex)
     $codeText = $field.Code.Text
@@ -184,7 +184,7 @@ function Update-WordFields {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Update-WordFields'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('FieldIndex')) {
         if ($PSCmdlet.ShouldProcess("Document", "Update field $FieldIndex")) {
@@ -228,7 +228,7 @@ function Get-WordFieldCode {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordFieldCode'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $field = $doc.Fields($FieldIndex)
     $resultText = $null
@@ -262,7 +262,7 @@ function Set-WordFieldToggle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordFieldToggle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Toggle field code display")) {
         $current = $doc.ActiveWindow.View.ShowFieldCodes

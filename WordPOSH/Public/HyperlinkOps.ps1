@@ -1,4 +1,4 @@
-# Public/HyperlinkOps.ps1 — Hyperlink operations: add, get, remove, set properties
+﻿# Public/HyperlinkOps.ps1 — Hyperlink operations: add, get, remove, set properties
 
 function Add-WordHyperlink {
     <#
@@ -39,7 +39,7 @@ function Add-WordHyperlink {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordHyperlink'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -90,7 +90,7 @@ function Get-WordHyperlink {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordHyperlink'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('HyperlinkIndex')) {
         $hl = $doc.Hyperlinks($HyperlinkIndex)
@@ -145,7 +145,7 @@ function Remove-WordHyperlink {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordHyperlink'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hl = $doc.Hyperlinks($HyperlinkIndex)
     $deletedAddr = $hl.Address
@@ -193,7 +193,7 @@ function Set-WordHyperlinkProperties {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordHyperlinkProperties'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hl = $doc.Hyperlinks($HyperlinkIndex)
 

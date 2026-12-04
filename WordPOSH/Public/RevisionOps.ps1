@@ -1,4 +1,4 @@
-# Public/RevisionOps.ps1 — Track-changes: get, accept, reject revisions; toggle tracking
+﻿# Public/RevisionOps.ps1 — Track-changes: get, accept, reject revisions; toggle tracking
 
 function Get-WordRevision {
     <#
@@ -24,7 +24,7 @@ function Get-WordRevision {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordRevision'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     # Build reverse lookup for WdRevisionType
     $revTypeReverse = @{}
@@ -95,7 +95,7 @@ function Invoke-WordAcceptRevision {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordAcceptRevision'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Revision #$RevisionIndex", 'Accept revision')) {
         $doc.Revisions($RevisionIndex).Accept()
@@ -130,7 +130,7 @@ function Invoke-WordRejectRevision {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordRejectRevision'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Revision #$RevisionIndex", 'Reject revision')) {
         $doc.Revisions($RevisionIndex).Reject()
@@ -162,7 +162,7 @@ function Invoke-WordAcceptAllRevisions {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordAcceptAllRevisions'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $count = $doc.Revisions.Count
 
@@ -196,7 +196,7 @@ function Invoke-WordRejectAllRevisions {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordRejectAllRevisions'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $count = $doc.Revisions.Count
 
@@ -235,7 +235,7 @@ function Set-WordTrackChanges {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordTrackChanges'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $action = if ($Enable) { 'Enable' } else { 'Disable' }
 

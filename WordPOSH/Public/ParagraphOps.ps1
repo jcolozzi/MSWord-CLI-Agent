@@ -1,4 +1,4 @@
-# Public/ParagraphOps.ps1 — Paragraph-level: info, create, delete, format, style, indent, spacing
+﻿# Public/ParagraphOps.ps1 — Paragraph-level: info, create, delete, format, style, indent, spacing
 
 function Get-WordParagraph {
     <#
@@ -24,7 +24,7 @@ function Get-WordParagraph {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordParagraph'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $para = $doc.Paragraphs($ParagraphIndex)
@@ -113,7 +113,7 @@ function New-WordParagraph {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'New-WordParagraph'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $desc = "Add paragraph at $Position"
     if ($PSBoundParameters.ContainsKey('AfterParagraphIndex')) {
@@ -180,7 +180,7 @@ function Remove-WordParagraph {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordParagraph'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Paragraph $ParagraphIndex", 'Delete')) {
         $doc.Paragraphs($ParagraphIndex).Range.Delete()
@@ -231,7 +231,7 @@ function Format-WordParagraph {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Format-WordParagraph'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $changes = @()
 
@@ -293,7 +293,7 @@ function Set-WordParagraphStyle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordParagraphStyle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Paragraph $ParagraphIndex", "Apply style '$StyleName'")) {
         $doc.Paragraphs($ParagraphIndex).Range.Style = $StyleName
@@ -329,7 +329,7 @@ function Get-WordParagraphFormat {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordParagraphFormat'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $pf = $doc.Paragraphs($ParagraphIndex).Range.ParagraphFormat
 
@@ -397,7 +397,7 @@ function Set-WordParagraphIndent {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordParagraphIndent'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $changes = @()
 
@@ -460,7 +460,7 @@ function Set-WordParagraphSpacing {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordParagraphSpacing'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $changes = @()
 

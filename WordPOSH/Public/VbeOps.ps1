@@ -1,4 +1,4 @@
-# Public/VbeOps.ps1 — VBA project: read, write, add, remove modules; search code; run macros
+﻿# Public/VbeOps.ps1 — VBA project: read, write, add, remove modules; search code; run macros
 
 function Get-WordVbaCode {
     <#
@@ -32,7 +32,7 @@ function Get-WordVbaCode {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -92,7 +92,7 @@ function Set-WordVbaCode {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -159,7 +159,7 @@ function Add-WordVbaModule {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -224,7 +224,7 @@ function Remove-WordVbaModule {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -277,7 +277,7 @@ function Get-WordVbaModuleList {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -344,7 +344,7 @@ function Find-WordVbaCode {
     }
 
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     try {
         $vbProj = $doc.VBProject
@@ -363,7 +363,7 @@ function Find-WordVbaCode {
         [System.StringComparison]::OrdinalIgnoreCase
     }
 
-    $matches = [System.Collections.Generic.List[object]]::new()
+    $foundHits = [System.Collections.Generic.List[object]]::new()
 
     foreach ($comp in $vbProj.VBComponents) {
         $mod = $comp.CodeModule
@@ -371,7 +371,7 @@ function Find-WordVbaCode {
         for ($i = 1; $i -le $totalLines; $i++) {
             $lineText = $mod.Lines($i, 1)
             if ($lineText.IndexOf($SearchText, $comparison) -ge 0) {
-                $matches.Add([ordered]@{
+                $foundHits.Add([ordered]@{
                     moduleName = $comp.Name
                     lineNumber = $i
                     lineText   = $lineText
@@ -383,8 +383,8 @@ function Find-WordVbaCode {
     $result = [ordered]@{
         status     = 'ok'
         searchText = $SearchText
-        matchCount = $matches.Count
-        matches    = @($matches)
+        matchCount = $foundHits.Count
+        matches    = @($foundHits)
     }
     Format-WordOutput -Data $result -AsJson:$AsJson
 }
@@ -423,8 +423,8 @@ function Invoke-WordVbaMacro {
         $PSCmdlet.ThrowTerminatingError($er)
     }
 
-    $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $app = Connect-WordDocument -DocumentPath $DocumentPath -EnableMacros
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath -EnableMacros
 
     # Verify VBE access is available
     try {

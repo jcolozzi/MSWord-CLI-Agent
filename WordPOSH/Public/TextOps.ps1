@@ -1,4 +1,4 @@
-# Public/TextOps.ps1 — Text retrieval and manipulation: get, set, insert, range, paragraph text, sentences, words, characters
+﻿# Public/TextOps.ps1 — Text retrieval and manipulation: get, set, insert, range, paragraph text, sentences, words, characters
 
 function Get-WordText {
     <#
@@ -37,7 +37,7 @@ function Get-WordText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $text = $null
     $source = $null
@@ -122,7 +122,7 @@ function Set-WordText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $target = $null
 
@@ -193,7 +193,7 @@ function Add-WordText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $desc = "Insert text at $Position"
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
@@ -259,7 +259,7 @@ function Get-WordParagraphText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordParagraphText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $paragraphs = @()
 
@@ -322,7 +322,7 @@ function Get-WordSentence {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordSentence'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $totalSentences = $doc.Sentences.Count
 
@@ -379,7 +379,7 @@ function Get-WordWordList {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordWordList'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $totalWords = $doc.Words.Count
 
@@ -440,7 +440,7 @@ function Get-WordCharacter {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordCharacter'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $totalChars = $doc.Characters.Count
 
@@ -489,7 +489,7 @@ function Get-WordRange {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordRange'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $range = $doc.Range($Start, $End)
 
@@ -531,7 +531,7 @@ function Set-WordRange {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordRange'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Range $Start-$End", "Set text")) {
         $doc.Range($Start, $End).Text = $Text
@@ -565,7 +565,7 @@ function Get-WordContentText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordContentText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $content = $doc.Content
 

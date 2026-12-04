@@ -1,4 +1,4 @@
-# Public/PrintOps.ps1 — Print operations: page setup, print, print preview
+﻿# Public/PrintOps.ps1 — Print operations: page setup, print, print preview
 
 function Set-WordPageSetupPrint {
     <#
@@ -30,7 +30,7 @@ function Set-WordPageSetupPrint {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordPageSetupPrint'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     # Common WdPaperSize values
     $paperSizeMap = @{
@@ -83,7 +83,7 @@ function Get-WordPageSetupPrint {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordPageSetupPrint'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $ps = $doc.PageSetup
 
@@ -130,7 +130,7 @@ function Invoke-WordPrint {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordPrint'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Print document ($Copies copies)")) {
         $printArgs = @{
@@ -238,7 +238,7 @@ function Get-WordPrintPreview {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordPrintPreview'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $action = if ($Enable) { 'Enter' } else { 'Exit' }
 

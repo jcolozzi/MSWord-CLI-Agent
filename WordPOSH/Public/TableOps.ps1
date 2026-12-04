@@ -1,4 +1,4 @@
-# Public/TableOps.ps1 — Table operations: add, get, cell read/write, format, rows, columns
+﻿# Public/TableOps.ps1 — Table operations: add, get, cell read/write, format, rows, columns
 
 function Add-WordTable {
     <#
@@ -34,7 +34,7 @@ function Add-WordTable {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordTable'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     switch ($Position) {
         'start' {
@@ -98,7 +98,7 @@ function Get-WordTable {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordTable'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('TableIndex')) {
         $table = $doc.Tables($TableIndex)
@@ -162,7 +162,7 @@ function Get-WordTableCell {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordTableCell'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cell = $doc.Tables($TableIndex).Cell($Row, $Column)
     $rawText = $cell.Range.Text
@@ -210,7 +210,7 @@ function Set-WordTableCell {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordTableCell'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Table $TableIndex Cell($Row,$Column)", "Set text")) {
         $cell = $doc.Tables($TableIndex).Cell($Row, $Column)
@@ -272,7 +272,7 @@ function Format-WordTableCell {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Format-WordTableCell'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cell = $doc.Tables($TableIndex).Cell($Row, $Column)
     $changes = @()
@@ -347,7 +347,7 @@ function Format-WordTable {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Format-WordTable'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $table = $doc.Tables($TableIndex)
     $changes = @()
@@ -406,7 +406,7 @@ function Add-WordTableRow {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordTableRow'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $table = $doc.Tables($TableIndex)
 
@@ -465,7 +465,7 @@ function Remove-WordTableRow {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordTableRow'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Table $TableIndex Row $RowIndex", 'Delete row')) {
         $doc.Tables($TableIndex).Rows($RowIndex).Delete()
@@ -505,7 +505,7 @@ function Add-WordTableColumn {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordTableColumn'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $table = $doc.Tables($TableIndex)
 
@@ -549,7 +549,7 @@ function Remove-WordTableColumn {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordTableColumn'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Table $TableIndex Column $ColumnIndex", 'Delete column')) {
         $doc.Tables($TableIndex).Columns($ColumnIndex).Delete()

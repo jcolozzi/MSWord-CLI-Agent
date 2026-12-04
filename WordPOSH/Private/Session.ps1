@@ -1,4 +1,4 @@
-# Private/Session.ps1 — COM session management helpers
+﻿# Private/Session.ps1 — COM session management helpers
 
 function Get-RunningComApp {
     <#
@@ -81,13 +81,18 @@ function Connect-WordDocument {
     .SYNOPSIS
         Internal: ensure Word COM is running and the requested document is open.
         Returns the COM Application object.
-        Tries to attach to an already-running Word instance (GetObject-first)
-        before creating a new one, to prevent duplicate instances.
+        Launches a dedicated Word instance by default (OwnsApp=$true) with
+        AutomationSecurity=3 (ForceDisable) so user documents and macros are
+        never touched unexpectedly. Pass -AttachToRunning to opt in to adopting
+        an existing Word instance. Never silently closes other open documents.
     #>
     param(
         [Parameter(Mandatory)]
         [string]$DocumentPath,
-        [switch]$ForceNewInstance
+        [switch]$AttachToRunning,
+        [switch]$ForceNewInstance,
+        [switch]$ReadOnly,
+        [switch]$EnableMacros
     )
 
     $resolved = [System.IO.Path]::GetFullPath($DocumentPath)
@@ -103,88 +108,102 @@ function Connect-WordDocument {
             $script:WordSession.App          = $null
             $script:WordSession.DocumentPath = $null
             $script:WordSession.OwnsApp      = $false
+            $script:WordSession.Opened.Clear()
         }
     }
 
-    # Acquire Word instance if needed (GetObject-first, then New-Object)
+    # Acquire Word instance if needed (dedicated instance by default; opt-in attach)
     if ($null -eq $script:WordSession.App) {
         $adopted = $false
 
-        # Try to attach to an existing Word instance via the ROT
-        if (-not $ForceNewInstance) {
+        if ($AttachToRunning -and -not $ForceNewInstance) {
             $existing = Get-RunningComApp -ProgId 'Word.Application' -ProcessName 'WINWORD'
             if ($null -ne $existing) {
-                Write-Verbose 'Adopting existing Word instance'
+                Write-Verbose 'Adopting existing Word instance (-AttachToRunning)'
                 $script:WordSession.App     = $existing
                 $script:WordSession.OwnsApp = $false
                 $adopted = $true
-                $script:WordSession.App.DisplayAlerts = 0  # wdAlertsNone
+                try { $script:WordSession.App.DisplayAlerts = 0 } catch {}  # wdAlertsNone
                 Set-WordVisibleBestEffort -Visible $true
                 Write-Verbose 'Adopted existing Word instance OK'
             }
         }
 
-        # Fall back to creating a new instance
         if (-not $adopted) {
-            Write-Verbose 'Launching Word.Application...'
+            Write-Verbose 'Launching dedicated Word.Application...'
             try {
                 $script:WordSession.App = New-Object -ComObject 'Word.Application'
             } catch {
                 throw "Failed to create Word.Application COM object. Is Microsoft Word installed? Error: $_"
             }
             $script:WordSession.OwnsApp = $true
-            $script:WordSession.App.DisplayAlerts = 0  # wdAlertsNone
+            try { $script:WordSession.App.DisplayAlerts = 0 } catch {}  # wdAlertsNone
+            try {
+                $script:WordSession.App.AutomationSecurity = if ($EnableMacros) { 1 } else { $script:WordSession.AutomationSecurity }
+            } catch {}
             Set-WordVisibleBestEffort -Visible $true
             Write-Verbose 'Word launched OK'
         }
+    } elseif ($EnableMacros) {
+        try { $script:WordSession.App.AutomationSecurity = 1 } catch {}
     }
 
-    # Switch document if needed
-    if ($script:WordSession.DocumentPath -ne $resolved) {
-        # Check if the document is already open in this instance
-        $alreadyOpen = $false
+    # Check if the requested document is already open in this instance (case-insensitive)
+    $alreadyOpen = $false
+    try {
+        foreach ($doc in $script:WordSession.App.Documents) {
+            if ($doc.FullName -ieq $resolved) {
+                Write-Verbose "Document already open in this instance: $resolved"
+                $alreadyOpen = $true
+                break
+            }
+        }
+    } catch {
+        Write-Verbose "Error checking open documents: $_"
+    }
+
+    # Open document if not already open — never close other open documents!
+    if (-not $alreadyOpen) {
+        Write-Verbose "Opening document: $resolved (ReadOnly=$ReadOnly)"
         try {
-            foreach ($doc in $script:WordSession.App.Documents) {
-                if ($doc.FullName -eq $resolved) {
-                    Write-Verbose "Document already open in this instance: $resolved"
-                    $alreadyOpen = $true
-                    break
-                }
-            }
-        } catch {
-            Write-Verbose "Error checking open documents: $_"
-        }
-
-        # Close previous document (only if different from the one we're opening)
-        if (-not $alreadyOpen -and $null -ne $script:WordSession.DocumentPath) {
-            Write-Verbose "Closing previous document: $($script:WordSession.DocumentPath)"
-            try {
-                foreach ($doc in $script:WordSession.App.Documents) {
-                    if ($doc.FullName -eq $script:WordSession.DocumentPath) {
-                        $doc.Close(0)  # wdDoNotSaveChanges
-                        break
-                    }
-                }
-            } catch {
-                Write-Verbose "Error closing previous document: $_"
-            }
-        }
-
-        # Open document if not already open
-        if (-not $alreadyOpen) {
-            Write-Verbose "Opening document: $resolved"
-            try {
+            if ($ReadOnly) {
+                # Documents.Open(FileName, ConfirmConversions=$false, ReadOnly=$true)
+                $null = $script:WordSession.App.Documents.Open($resolved, $false, $true)
+            } else {
                 $null = $script:WordSession.App.Documents.Open($resolved)
-            } catch {
-                throw "Failed to open document '$resolved': $_"
             }
+            [void]$script:WordSession.Opened.Add($resolved)
+        } catch {
+            throw "Failed to open document '$resolved': $_"
         }
-
-        $script:WordSession.DocumentPath = $resolved
-        Write-Verbose "Document opened: $resolved"
     }
 
+    $script:WordSession.DocumentPath = $resolved
     return $script:WordSession.App
+}
+
+function Get-WordDocumentObject {
+    <#
+    .SYNOPSIS
+        Internal: ensure the requested document is open and return its exact COM
+        Document object (never relying on $app.ActiveDocument).
+    #>
+    param(
+        [Parameter(Mandatory)]
+        [string]$DocumentPath,
+        [switch]$ReadOnly,
+        [switch]$EnableMacros,
+        [switch]$AttachToRunning
+    )
+
+    $app = Connect-WordDocument -DocumentPath $DocumentPath -ReadOnly:$ReadOnly -EnableMacros:$EnableMacros -AttachToRunning:$AttachToRunning
+    $resolved = [System.IO.Path]::GetFullPath($DocumentPath)
+    foreach ($doc in $app.Documents) {
+        if ($doc.FullName -ieq $resolved) {
+            return $doc
+        }
+    }
+    throw "Document '$resolved' is not open in the current Word session."
 }
 
 function Resolve-SessionDocumentPath {

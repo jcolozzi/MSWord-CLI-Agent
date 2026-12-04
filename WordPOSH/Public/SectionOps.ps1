@@ -1,4 +1,4 @@
-# Public/SectionOps.ps1 — Section operations: get, break, format, page setup, orientation
+﻿# Public/SectionOps.ps1 — Section operations: get, break, format, page setup, orientation
 
 function Get-WordSection {
     <#
@@ -24,7 +24,7 @@ function Get-WordSection {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordSection'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('SectionIndex')) {
         $section = $doc.Sections($SectionIndex)
@@ -106,7 +106,7 @@ function New-WordSectionBreak {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'New-WordSectionBreak'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $breakVal = Resolve-EnumValue -Map $script:WD_BREAK_TYPE -Key $BreakType
 
@@ -175,7 +175,7 @@ function Set-WordSectionFormat {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordSectionFormat'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $idx = if ($PSBoundParameters.ContainsKey('SectionIndex')) { $SectionIndex } else { $doc.Sections.Count }
     $ps = $doc.Sections($idx).PageSetup
@@ -222,7 +222,7 @@ function Get-WordPageSetup {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordPageSetup'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $idx = if ($PSBoundParameters.ContainsKey('SectionIndex')) { $SectionIndex } else { 1 }
     $ps = $doc.Sections($idx).PageSetup
@@ -291,7 +291,7 @@ function Set-WordPageSetup {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordPageSetup'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $idx = if ($PSBoundParameters.ContainsKey('SectionIndex')) { $SectionIndex } else { 1 }
     $ps = $doc.Sections($idx).PageSetup
@@ -347,7 +347,7 @@ function Set-WordOrientation {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordOrientation'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $idx = if ($PSBoundParameters.ContainsKey('SectionIndex')) { $SectionIndex } else { 1 }
 

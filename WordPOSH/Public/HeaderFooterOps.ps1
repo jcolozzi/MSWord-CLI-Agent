@@ -1,4 +1,4 @@
-# Public/HeaderFooterOps.ps1 — Header/footer operations: get, set text, page numbers, link
+﻿# Public/HeaderFooterOps.ps1 — Header/footer operations: get, set text, page numbers, link
 
 function Get-WordHeaderFooter {
     <#
@@ -33,7 +33,7 @@ function Get-WordHeaderFooter {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordHeaderFooter'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hfIndex = Resolve-EnumValue -Map $script:WD_HEADER_FOOTER -Key $Index
     $section = $doc.Sections($SectionIndex)
@@ -87,7 +87,7 @@ function Set-WordHeaderText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordHeaderText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hfIndex = Resolve-EnumValue -Map $script:WD_HEADER_FOOTER -Key $Index
 
@@ -135,7 +135,7 @@ function Set-WordFooterText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordFooterText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hfIndex = Resolve-EnumValue -Map $script:WD_HEADER_FOOTER -Key $Index
 
@@ -188,7 +188,7 @@ function Set-WordPageNumbers {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordPageNumbers'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hfIndex = Resolve-EnumValue -Map $script:WD_HEADER_FOOTER -Key $Index
     $section = $doc.Sections($SectionIndex)
@@ -252,7 +252,7 @@ function Set-WordHeaderFooterLink {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordHeaderFooterLink'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $hfIndex = Resolve-EnumValue -Map $script:WD_HEADER_FOOTER -Key $Index
     $section = $doc.Sections($SectionIndex)
@@ -300,7 +300,7 @@ function Get-WordHeaderFooterInfo {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordHeaderFooterInfo'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $section = $doc.Sections($SectionIndex)
     $indexNames = @{ 1 = 'primary'; 2 = 'firstPage'; 3 = 'evenPages' }

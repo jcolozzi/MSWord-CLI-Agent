@@ -1,4 +1,4 @@
-# Public/StyleOps.ps1 — Style management: get, list, modify, create, apply, copy
+﻿# Public/StyleOps.ps1 — Style management: get, list, modify, create, apply, copy
 
 function Get-WordStyle {
     <#
@@ -24,7 +24,7 @@ function Get-WordStyle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordStyle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $style = $doc.Styles($StyleName)
 
@@ -106,7 +106,7 @@ function Get-WordStyleList {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordStyleList'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeFilterMap = @{
         paragraph = 2; character = 1; linked = 3; table = 4; list = 5
@@ -178,7 +178,7 @@ function Set-WordStyle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordStyle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $changes = @()
 
@@ -244,7 +244,7 @@ function New-WordStyle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'New-WordStyle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeMap = @{ paragraph = 2; character = 1; linked = 3; table = 4; list = 5 }
     $typeVal = $typeMap[$StyleType]
@@ -303,7 +303,7 @@ function Set-WordApplyStyle {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordApplyStyle'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $target = $null
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {

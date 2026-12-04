@@ -1,4 +1,4 @@
-# Public/ImageOps.ps1 — Image operations: add inline/floating, get, set properties, remove, resize
+﻿# Public/ImageOps.ps1 — Image operations: add inline/floating, get, set properties, remove, resize
 
 function Add-WordInlinePicture {
     <#
@@ -33,7 +33,7 @@ function Add-WordInlinePicture {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordInlinePicture'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedImage = [System.IO.Path]::GetFullPath($ImagePath)
     if (-not (Test-Path -LiteralPath $resolvedImage -PathType Leaf)) {
@@ -97,7 +97,7 @@ function Add-WordFloatingPicture {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordFloatingPicture'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedImage = [System.IO.Path]::GetFullPath($ImagePath)
     if (-not (Test-Path -LiteralPath $resolvedImage -PathType Leaf)) {
@@ -152,7 +152,7 @@ function Get-WordImage {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordImage'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ImageIndex')) {
         if ($ImageType -eq 'inline') {
@@ -223,7 +223,7 @@ function Set-WordImageProperties {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordImageProperties'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Set properties on $ImageType image $ImageIndex")) {
         if ($ImageType -eq 'inline') {
@@ -286,7 +286,7 @@ function Remove-WordImage {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordImage'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Delete $ImageType image $ImageIndex")) {
         if ($ImageType -eq 'inline') {
@@ -336,7 +336,7 @@ function Set-WordImageSize {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordImageSize'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Resize $ImageType image $ImageIndex to ${Width}x${Height}")) {
         if ($ImageType -eq 'inline') {

@@ -1,4 +1,4 @@
-# Public/TocOps.ps1 — Table of Contents operations: add, update, remove, get info
+﻿# Public/TocOps.ps1 — Table of Contents operations: add, update, remove, get info
 
 function Add-WordTableOfContents {
     <#
@@ -36,7 +36,7 @@ function Add-WordTableOfContents {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordTableOfContents'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     switch ($Position) {
         'start' {
@@ -92,7 +92,7 @@ function Update-WordTableOfContents {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Update-WordTableOfContents'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("TOC $TocIndex", 'Update')) {
         $doc.TablesOfContents($TocIndex).Update()
@@ -130,7 +130,7 @@ function Remove-WordTableOfContents {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordTableOfContents'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("TOC $TocIndex", 'Delete')) {
         $doc.TablesOfContents($TocIndex).Delete()
@@ -168,7 +168,7 @@ function Get-WordTableOfContents {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordTableOfContents'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('TocIndex')) {
         $toc = $doc.TablesOfContents($TocIndex)

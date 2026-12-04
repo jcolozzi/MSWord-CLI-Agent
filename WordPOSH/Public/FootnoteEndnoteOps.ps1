@@ -1,4 +1,4 @@
-# Public/FootnoteEndnoteOps.ps1 — Footnote and endnote operations: add, get, remove
+﻿# Public/FootnoteEndnoteOps.ps1 — Footnote and endnote operations: add, get, remove
 
 function Add-WordFootnote {
     <#
@@ -27,7 +27,7 @@ function Add-WordFootnote {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordFootnote'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -73,7 +73,7 @@ function Get-WordFootnote {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordFootnote'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('FootnoteIndex')) {
         $fn = $doc.Footnotes($FootnoteIndex)
@@ -127,7 +127,7 @@ function Remove-WordFootnote {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordFootnote'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Footnote $FootnoteIndex", 'Delete')) {
         $doc.Footnotes($FootnoteIndex).Delete()
@@ -168,7 +168,7 @@ function Add-WordEndnote {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordEndnote'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -213,7 +213,7 @@ function Get-WordEndnote {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordEndnote'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('EndnoteIndex')) {
         $en = $doc.Endnotes($EndnoteIndex)

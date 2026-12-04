@@ -1,4 +1,4 @@
-# Public/ApplicationOps.ps1 — Application-level: info, options, tips
+﻿# Public/ApplicationOps.ps1 — Application-level: info, options, tips
 
 function Get-WordApplicationInfo {
     <#

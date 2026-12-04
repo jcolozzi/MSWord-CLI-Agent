@@ -1,4 +1,4 @@
-# Public/FindReplaceOps.ps1 — Find and replace: search, replace, formatting search, match collection, count
+﻿# Public/FindReplaceOps.ps1 — Find and replace: search, replace, formatting search, match collection, count
 
 function Find-WordText {
     <#
@@ -33,7 +33,7 @@ function Find-WordText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Find-WordText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $range = $doc.Content
     $find = $range.Find
@@ -100,7 +100,7 @@ function Set-WordReplace {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordReplace'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $replaceVal = Resolve-EnumValue -Map $script:WD_REPLACE -Key $ReplaceMode
 
@@ -171,7 +171,7 @@ function Find-WordFormatting {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Find-WordFormatting'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $range = $doc.Content
     $find = $range.Find
@@ -242,9 +242,9 @@ function Get-WordSearchResults {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordSearchResults'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
-    $matches = @()
+    $foundList = [System.Collections.Generic.List[object]]::new()
     $range = $doc.Content
     $find = $range.Find
     $find.ClearFormatting()
@@ -262,20 +262,20 @@ function Get-WordSearchResults {
         [ref]'',               # ReplaceWith
         [ref]0                 # Replace (wdReplaceNone)
     )) {
-        $matches += [ordered]@{
-            index = $matches.Count + 1
+        $foundList.Add([ordered]@{
+            index = $foundList.Count + 1
             text  = $range.Text
             start = $range.Start
             end   = $range.End
-        }
+        })
         # Move past current match to avoid infinite loop
         $range.Start = $range.End
     }
 
     $result = [ordered]@{
         status  = 'ok'
-        count   = $matches.Count
-        matches = $matches
+        count   = $foundList.Count
+        matches = @($foundList)
     }
     Format-WordOutput -Data $result -AsJson:$AsJson
 }
@@ -305,7 +305,7 @@ function Get-WordMatchCount {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordMatchCount'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $count = 0
     $range = $doc.Content
@@ -383,7 +383,7 @@ function Find-WordTextAdvanced {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Find-WordTextAdvanced'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     # Map wrap values: never=0, always=1, ask=2
     $wrapMap = @{ never = 0; always = 1; ask = 2 }

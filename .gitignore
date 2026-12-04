@@ -1,0 +1,23 @@
+# Word documents, templates, exports, and lock files (protect against accidental PHI commits)
+*.docx
+*.docm
+*.doc
+*.dotx
+*.dotm
+*.rtf
+*.pdf
+*.html
+~$*.doc*
+
+# Local logs, tasks, and scratch files
+logs/
+tasks/
+*.ps1xml.bak
+RUBBER_DUCK.md
+todo.md
+
+# OS & editor junk
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/settings.json

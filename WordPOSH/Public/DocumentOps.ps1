@@ -1,4 +1,4 @@
-# Public/DocumentOps.ps1 — Document lifecycle: open, new, save, close, info, copy, convert, repair
+﻿# Public/DocumentOps.ps1 — Document lifecycle: open, new, save, close, info, copy, convert, repair
 
 function Open-WordDocument {
     <#
@@ -14,12 +14,14 @@ function Open-WordDocument {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$DocumentPath,
+        [switch]$ReadOnly,
+        [switch]$EnableMacros,
+        [switch]$AttachToRunning,
         [switch]$AsJson
     )
 
     $DocumentPath = [System.IO.Path]::GetFullPath($DocumentPath)
-    $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath -ReadOnly:$ReadOnly -EnableMacros:$EnableMacros -AttachToRunning:$AttachToRunning
 
     $pageCount = $null
     try { $pageCount = $doc.ComputeStatistics(2) } catch {}  # wdStatisticPages = 2
@@ -34,6 +36,7 @@ function Open-WordDocument {
         pageCount      = $pageCount
         wordCount      = $wordCount
         paragraphCount = $doc.Paragraphs.Count
+        readOnly       = [bool]$doc.ReadOnly
     }
     Format-WordOutput -Data $result -AsJson:$AsJson
 }
@@ -72,7 +75,9 @@ function New-WordDocument {
         } catch {
             throw "Failed to create Word.Application COM object. Is Microsoft Word installed? Error: $_"
         }
-        $script:WordSession.App.DisplayAlerts = 0
+        $script:WordSession.OwnsApp = $true
+        try { $script:WordSession.App.DisplayAlerts = 0 } catch {}
+        try { $script:WordSession.App.AutomationSecurity = $script:WordSession.AutomationSecurity } catch {}
         Set-WordVisibleBestEffort -Visible $true
     }
 
@@ -89,6 +94,7 @@ function New-WordDocument {
 
     $doc.SaveAs2([ref]$resolved, [ref]$fmt)
     $script:WordSession.DocumentPath = $resolved
+    [void]$script:WordSession.Opened.Add($resolved)
 
     $result = [ordered]@{
         status         = 'ok'
@@ -117,7 +123,7 @@ function Save-WordDocument {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Save-WordDocument'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $doc.Save()
 
@@ -135,50 +141,90 @@ function Save-WordDocument {
 function Close-WordDocument {
     <#
     .SYNOPSIS
-        Close the current document and optionally quit Word.
+        Close documents opened by WordPOSH and optionally quit Word.
+    .DESCRIPTION
+        Closes only documents opened by this module. Refuses to discard unsaved
+        changes unless -Save or -Discard is specified. Quits Word only when
+        WordPOSH launched the Word instance (OwnsApp=$true).
     .PARAMETER Save
-        Save the document before closing.
+        Save documents before closing.
+    .PARAMETER Discard
+        Close documents with unsaved changes without saving.
     .PARAMETER QuitApp
-        Quit Word and release the COM object after closing.
+        Quit Word (only if launched by WordPOSH) and release the COM object.
     .PARAMETER AsJson
         Return JSON string instead of PSCustomObject.
     .EXAMPLE
         Close-WordDocument -Save -QuitApp
     .EXAMPLE
-        Close-WordDocument
+        Close-WordDocument -Discard
     #>
     [CmdletBinding()]
     param(
         [switch]$Save,
+        [switch]$Discard,
         [switch]$QuitApp,
         [switch]$AsJson
     )
 
+    $quitDone = $false
     if ($null -ne $script:WordSession.App) {
-        # Close the active document
+        $app = $script:WordSession.App
+        $ownsApp = [bool]$script:WordSession.OwnsApp
+
+        $toClose = [System.Collections.Generic.List[object]]::new()
         try {
-            $doc = $script:WordSession.App.ActiveDocument
-            if ($Save) { $doc.Save() }
-            $doc.Close(0)  # wdDoNotSaveChanges
+            foreach ($doc in @($app.Documents)) {
+                $docPath = $null
+                try { $docPath = $doc.FullName } catch {}
+                if ($docPath -and $script:WordSession.Opened.Contains($docPath)) {
+                    if ($QuitApp -or ($docPath -ieq $script:WordSession.DocumentPath)) {
+                        if (-not $Save -and -not $Discard -and -not [bool]$doc.Saved) {
+                            throw "Unsaved changes in '$docPath'. Call Save-WordDocument first, or pass -Save or -Discard to Close-WordDocument."
+                        }
+                        $toClose.Add($doc)
+                    }
+                }
+            }
         } catch {
-            Write-Verbose "Error closing document: $_"
+            if ($_.Exception.Message -like 'Unsaved changes in*') { throw }
+            Write-Verbose "Error inspecting open documents: $_"
+        }
+
+        foreach ($doc in $toClose) {
+            $docPath = $null
+            try { $docPath = $doc.FullName } catch {}
+            try {
+                if ($Save) { $doc.Save() }
+                $doc.Close(0)  # wdDoNotSaveChanges
+            } catch {
+                Write-Verbose "Error closing document '$docPath': $_"
+            }
+            if ($docPath) { [void]$script:WordSession.Opened.Remove($docPath) }
         }
 
         $script:WordSession.DocumentPath = $null
 
         if ($QuitApp) {
-            try { $script:WordSession.App.DisplayAlerts = 0 } catch {}
-            try { $script:WordSession.App.Quit([ref]0) } catch {}  # wdDoNotSaveChanges
-            Start-Sleep -Milliseconds 500
+            if ($ownsApp) {
+                try { $app.DisplayAlerts = 0 } catch {}
+                try { $app.Quit([ref]0) } catch {}  # wdDoNotSaveChanges
+                $quitDone = $true
+                Start-Sleep -Milliseconds 500
+            } else {
+                Write-Verbose 'Releasing adopted Word instance without quitting user window.'
+            }
             try {
-                [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($script:WordSession.App)
+                [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($app)
             } catch {}
-            $script:WordSession.App = $null
+            $script:WordSession.App     = $null
+            $script:WordSession.OwnsApp = $false
+            $script:WordSession.Opened.Clear()
         }
     }
 
     $result = [ordered]@{
-        status = if ($QuitApp) { 'closed_and_quit' } else { 'closed' }
+        status = if ($quitDone) { 'closed_and_quit' } else { 'closed' }
     }
     Format-WordOutput -Data $result -AsJson:$AsJson
 }
@@ -202,7 +248,7 @@ function Get-WordDocumentInfo {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordDocumentInfo'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $pageCount = $null
     try { $pageCount = $doc.ComputeStatistics(2) } catch {}  # wdStatisticPages = 2
@@ -256,7 +302,7 @@ function Copy-WordDocument {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Copy-WordDocument'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedDest = [System.IO.Path]::GetFullPath($DestinationPath)
     $destDir = [System.IO.Path]::GetDirectoryName($resolvedDest)
@@ -303,7 +349,7 @@ function Convert-WordDocument {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Convert-WordDocument'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $fmtValue = Resolve-EnumValue -Map $script:WD_SAVE_FORMAT -Key $Format
 
@@ -347,7 +393,7 @@ function Repair-WordDocument {
 
     $DocumentPath = [System.IO.Path]::GetFullPath($DocumentPath)
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $doc.Save()
     $doc.Close(0)  # wdDoNotSaveChanges (already saved)

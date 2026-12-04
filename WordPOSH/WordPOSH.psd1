@@ -1,7 +1,7 @@
-@{
+﻿@{
     RootModule        = 'WordPOSH.psm1'
     ModuleVersion     = '1.0.0'
-    GUID              = 'b2c3d4e5-f6a7-8901-bcde-f23456789012'
+    GUID                 = '9d4e7a13-6c8b-4f21-a35e-81b2c90e4d77'
     Author            = 'WordPOSH'
     Description       = 'PowerShell Word Document Automation via COM — 160 functions for document, text, paragraph, table, style, formatting, section, header/footer, bookmark, shape, image, content control, field, hyperlink, find/replace, export, print, metadata, revision, list, footnote/endnote, mail merge, VBE, and TOC operations'
     PowerShellVersion = '5.1'

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     WordPOSH — PowerShell Word Document Automation
 
@@ -193,9 +193,11 @@ $script:WD_FIELD_TYPE = @{
 # ═══════════════════════════════════════════════════════════════════════════
 
 $script:WordSession = @{
-    App          = $null   # COM Word.Application object
-    DocumentPath = $null   # Currently open document path (resolved)
-    OwnsApp      = $false  # $true when we created the COM instance; controls Quit() on exit
+    App                = $null   # COM Word.Application object
+    DocumentPath       = $null   # Most recently accessed document path (resolved)
+    OwnsApp            = $false  # $true when we created the COM instance; controls Quit() on exit
+    Opened             = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    AutomationSecurity = 3       # 3=ForceDisable (default safe), 2=ByUI, 1=Low (macros enabled)
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -213,8 +215,15 @@ foreach ($file in (Get-ChildItem -Path "$PSScriptRoot\Public\*.ps1" -ErrorAction
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# CLEANUP ON EXIT
+# CLEANUP ON MODULE REMOVE / EXIT
 # ═══════════════════════════════════════════════════════════════════════════
+
+$ExecutionContext.SessionState.Module.OnRemove = {
+    Close-WordDocument -Discard -QuitApp | Out-Null
+    Get-EventSubscriber -SourceIdentifier 'PowerShell.Exiting' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Action.Module -and $_.Action.Module.Name -eq 'WordPOSH' } |
+        Unregister-Event -ErrorAction SilentlyContinue
+}
 
 Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
     if ($null -ne $script:WordSession -and $null -ne $script:WordSession.App) {
@@ -227,6 +236,7 @@ Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
         $script:WordSession.App          = $null
         $script:WordSession.DocumentPath = $null
         $script:WordSession.OwnsApp      = $false
+        $script:WordSession.Opened.Clear()
     }
 } | Out-Null
 

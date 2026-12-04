@@ -1,4 +1,4 @@
-# Public/MetadataOps.ps1 — Metadata: properties, comments, statistics, protection
+﻿# Public/MetadataOps.ps1 — Metadata: properties, comments, statistics, protection
 
 function Get-WordDocumentProperty {
     <#
@@ -27,7 +27,7 @@ function Get-WordDocumentProperty {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordDocumentProperty'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $collection = if ($IsCustom) { $doc.CustomDocumentProperties } else { $doc.BuiltInDocumentProperties }
 
@@ -86,7 +86,7 @@ function Set-WordDocumentProperty {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordDocumentProperty'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Property '$PropertyName'", 'Set document property')) {
         if ($IsCustom) {
@@ -145,7 +145,7 @@ function Get-WordComment {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordComment'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('CommentIndex')) {
         $c = $doc.Comments($CommentIndex)
@@ -213,7 +213,7 @@ function Add-WordComment {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordComment'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -266,7 +266,7 @@ function Remove-WordComment {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordComment'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if (-not $All -and -not $PSBoundParameters.ContainsKey('CommentIndex')) {
         throw 'Specify either -CommentIndex or -All.'
@@ -315,7 +315,7 @@ function Get-WordStatistics {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordStatistics'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $result = [ordered]@{
         status               = 'ok'
@@ -351,7 +351,7 @@ function Get-WordDocumentProtection {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordDocumentProtection'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $protMap = @{
         -1 = 'none'

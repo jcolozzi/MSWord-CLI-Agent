@@ -1,4 +1,4 @@
-# Public/FormattingOps.ps1 — Character & visual formatting: font, highlight, borders, shading, page color, case, columns, text direction
+﻿# Public/FormattingOps.ps1 — Character & visual formatting: font, highlight, borders, shading, page color, case, columns, text direction
 
 function Set-WordFont {
     <#
@@ -48,7 +48,7 @@ function Set-WordFont {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordFont'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -136,7 +136,7 @@ function Get-WordFont {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordFont'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -220,7 +220,7 @@ function Set-WordHighlight {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordHighlight'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -289,7 +289,7 @@ function Set-WordBorders {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordBorders'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -367,7 +367,7 @@ function Set-WordShading {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordShading'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -437,7 +437,7 @@ function Set-WordPageColor {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordPageColor'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($Color -match '^(\d+)\s*,\s*(\d+)\s*,\s*(\d+)$') {
         $rgbVal = [int]$Matches[1] + ([int]$Matches[2] * 256) + ([int]$Matches[3] * 65536)
@@ -494,7 +494,7 @@ function Set-WordTextCase {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordTextCase'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -561,7 +561,7 @@ function Clear-WordFormatting {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Clear-WordFormatting'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -615,7 +615,7 @@ function Set-WordColumns {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordColumns'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Section $SectionIndex", "Set column count to $ColumnCount")) {
         $doc.Sections($SectionIndex).PageSetup.TextColumns.SetCount($ColumnCount)
@@ -656,7 +656,7 @@ function Set-WordTextDirection {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordTextDirection'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     # WdReadingOrder: ltr=0, rtl=1
     $dirMap = @{ leftToRight = 0; rightToLeft = 1 }

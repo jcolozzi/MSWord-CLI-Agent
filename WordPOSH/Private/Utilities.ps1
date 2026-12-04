@@ -1,4 +1,4 @@
-# Private/Utilities.ps1 — Value conversion, output formatting, and enum resolution
+﻿# Private/Utilities.ps1 — Value conversion, output formatting, and enum resolution
 
 function ConvertTo-WordSafeValue {
     <#

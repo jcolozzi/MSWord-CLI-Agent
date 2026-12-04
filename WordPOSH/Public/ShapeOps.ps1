@@ -1,4 +1,4 @@
-# Public/ShapeOps.ps1 — Shape operations: add, get, list, remove, set properties/position/z-order
+﻿# Public/ShapeOps.ps1 — Shape operations: add, get, list, remove, set properties/position/z-order
 
 function Add-WordShape {
     <#
@@ -34,7 +34,7 @@ function Add-WordShape {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordShape'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeVal = Resolve-EnumValue -Map $script:WD_SHAPE_TYPE -Key $ShapeType
 
@@ -88,7 +88,7 @@ function Add-WordTextBox {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordTextBox'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Document", "Add text box at ($Left, $Top) size ${Width}x${Height}")) {
         # 1 = msoTextOrientationHorizontal
@@ -137,7 +137,7 @@ function Get-WordShape {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordShape'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ShapeName') -or $PSBoundParameters.ContainsKey('ShapeIndex')) {
         $shape = if ($PSBoundParameters.ContainsKey('ShapeName')) {
@@ -207,7 +207,7 @@ function Get-WordShapeList {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordShapeList'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $shapes = @()
     for ($i = 1; $i -le $doc.Shapes.Count; $i++) {
@@ -266,7 +266,7 @@ function Remove-WordShape {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordShape'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $shape = if ($PSBoundParameters.ContainsKey('ShapeName')) {
         $doc.Shapes.Item($ShapeName)
@@ -323,7 +323,7 @@ function Set-WordShapeProperties {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordShapeProperties'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $shape = if ($PSBoundParameters.ContainsKey('ShapeName')) {
         $doc.Shapes.Item($ShapeName)
@@ -379,7 +379,7 @@ function Set-WordShapePosition {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordShapePosition'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $shape = if ($PSBoundParameters.ContainsKey('ShapeName')) {
         $doc.Shapes.Item($ShapeName)
@@ -433,7 +433,7 @@ function Set-WordShapeZOrder {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordShapeZOrder'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $shape = if ($PSBoundParameters.ContainsKey('ShapeName')) {
         $doc.Shapes.Item($ShapeName)

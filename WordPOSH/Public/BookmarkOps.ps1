@@ -1,4 +1,4 @@
-# Public/BookmarkOps.ps1 — Bookmark operations: get, create, delete, read/write text
+﻿# Public/BookmarkOps.ps1 — Bookmark operations: get, create, delete, read/write text
 
 function Get-WordBookmark {
     <#
@@ -24,7 +24,7 @@ function Get-WordBookmark {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordBookmark'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if (-not [string]::IsNullOrWhiteSpace($BookmarkName)) {
         $exists = $doc.Bookmarks.Exists($BookmarkName)
@@ -100,7 +100,7 @@ function New-WordBookmark {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'New-WordBookmark'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -147,7 +147,7 @@ function Remove-WordBookmark {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordBookmark'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if (-not $doc.Bookmarks.Exists($BookmarkName)) {
         throw "Bookmark '$BookmarkName' not found."
@@ -187,7 +187,7 @@ function Get-WordBookmarkText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordBookmarkText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if (-not $doc.Bookmarks.Exists($BookmarkName)) {
         throw "Bookmark '$BookmarkName' not found."
@@ -230,7 +230,7 @@ function Set-WordBookmarkText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordBookmarkText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if (-not $doc.Bookmarks.Exists($BookmarkName)) {
         throw "Bookmark '$BookmarkName' not found."

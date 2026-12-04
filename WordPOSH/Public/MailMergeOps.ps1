@@ -1,4 +1,4 @@
-# Public/MailMergeOps.ps1 — Mail merge: info, type, data source, fields, execute, preview
+﻿# Public/MailMergeOps.ps1 — Mail merge: info, type, data source, fields, execute, preview
 
 function Get-WordMailMergeInfo {
     <#
@@ -19,7 +19,7 @@ function Get-WordMailMergeInfo {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordMailMergeInfo'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $mm = $doc.MailMerge
 
@@ -83,7 +83,7 @@ function Set-WordMailMergeType {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordMailMergeType'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeVal = Resolve-EnumValue -Map $script:WD_MAIL_MERGE_DOC -Key $DocType
 
@@ -129,7 +129,7 @@ function Open-WordMailMergeDataSource {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Open-WordMailMergeDataSource'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $DataSourcePath = [System.IO.Path]::GetFullPath($DataSourcePath)
     if (-not (Test-Path -LiteralPath $DataSourcePath)) {
@@ -188,7 +188,7 @@ function Add-WordMailMergeField {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordMailMergeField'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSBoundParameters.ContainsKey('ParagraphIndex')) {
         $range = $doc.Paragraphs($ParagraphIndex).Range
@@ -239,7 +239,7 @@ function Invoke-WordMailMerge {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Invoke-WordMailMerge'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $destVal = Resolve-EnumValue -Map $script:WD_MAIL_MERGE_DEST -Key $Destination
 
@@ -283,7 +283,7 @@ function Get-WordMailMergeFields {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordMailMergeFields'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $fieldNames = @()
     $fnCollection = $doc.MailMerge.DataSource.FieldNames
@@ -323,7 +323,7 @@ function Set-WordMailMergePreview {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordMailMergePreview'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $action = if ($Enable) { 'Enable preview' } else { 'Show field codes' }
 

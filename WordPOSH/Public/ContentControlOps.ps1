@@ -1,4 +1,4 @@
-# Public/ContentControlOps.ps1 — Content control operations: add, get, set properties, remove, list, dropdown, value
+﻿# Public/ContentControlOps.ps1 — Content control operations: add, get, set properties, remove, list, dropdown, value
 
 function Add-WordContentControl {
     <#
@@ -36,7 +36,7 @@ function Add-WordContentControl {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Add-WordContentControl'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $typeVal = Resolve-EnumValue -Map $script:WD_CONTENT_CONTROL -Key $Type
 
@@ -93,7 +93,7 @@ function Get-WordContentControl {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordContentControl'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cc = $null
 
@@ -179,7 +179,7 @@ function Set-WordContentControlProperties {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordContentControlProperties'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cc = $doc.ContentControls($Index)
     $changes = @()
@@ -238,7 +238,7 @@ function Remove-WordContentControl {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordContentControl'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("ContentControl $Index", 'Delete')) {
         $cc = $doc.ContentControls($Index)
@@ -281,7 +281,7 @@ function Get-WordContentControlList {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordContentControlList'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $filterVal = $null
     if (-not [string]::IsNullOrWhiteSpace($Type)) {
@@ -342,7 +342,7 @@ function Set-WordContentControlDropdown {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordContentControlDropdown'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cc = $doc.ContentControls($Index)
 
@@ -385,7 +385,7 @@ function Get-WordContentControlValue {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordContentControlValue'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $cc = $doc.ContentControls($Index)
     $isPlaceholder = [bool]$cc.ShowingPlaceholderText

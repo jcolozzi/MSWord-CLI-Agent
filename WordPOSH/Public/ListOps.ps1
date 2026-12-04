@@ -1,4 +1,4 @@
-# Public/ListOps.ps1 — List formatting: get, apply, remove, templates, levels
+﻿# Public/ListOps.ps1 — List formatting: get, apply, remove, templates, levels
 
 function Get-WordList {
     <#
@@ -22,7 +22,7 @@ function Get-WordList {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Get-WordList'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $para = $doc.Paragraphs($ParagraphIndex)
     $lf = $para.Range.ListFormat
@@ -84,7 +84,7 @@ function Set-WordListFormat {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordListFormat'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Paragraph $ParagraphIndex", "Apply $ListType list format")) {
         $lf = $doc.Paragraphs($ParagraphIndex).Range.ListFormat
@@ -126,7 +126,7 @@ function Remove-WordListFormat {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Remove-WordListFormat'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Paragraph $ParagraphIndex", 'Remove list format')) {
         $doc.Paragraphs($ParagraphIndex).Range.ListFormat.RemoveNumbers()
@@ -219,7 +219,7 @@ function Set-WordListLevel {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Set-WordListLevel'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     if ($PSCmdlet.ShouldProcess("Paragraph $ParagraphIndex", "Set list level to $Level")) {
         $doc.Paragraphs($ParagraphIndex).Range.ListFormat.ListLevelNumber = $Level

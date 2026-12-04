@@ -1,4 +1,4 @@
-# Public/ExportOps.ps1 — Export operations: PDF, HTML, RTF, text, range export, format conversion
+﻿# Public/ExportOps.ps1 — Export operations: PDF, HTML, RTF, text, range export, format conversion
 
 function Export-WordToPdf {
     <#
@@ -28,7 +28,7 @@ function Export-WordToPdf {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Export-WordToPdf'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedPath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedPath)
@@ -92,7 +92,7 @@ function Export-WordToHtml {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Export-WordToHtml'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedPath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedPath)
@@ -141,7 +141,7 @@ function Export-WordToRtf {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Export-WordToRtf'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedPath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedPath)
@@ -189,7 +189,7 @@ function Export-WordToText {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Export-WordToText'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedPath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedPath)
@@ -247,7 +247,7 @@ function Export-WordRange {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Export-WordRange'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedPath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedPath)
@@ -312,7 +312,7 @@ function Convert-WordFormat {
 
     $DocumentPath = Resolve-SessionDocumentPath -DocumentPath $DocumentPath -CallerName 'Convert-WordFormat'
     $app = Connect-WordDocument -DocumentPath $DocumentPath
-    $doc = $app.ActiveDocument
+    $doc = Get-WordDocumentObject -DocumentPath $DocumentPath
 
     $resolvedDest = [System.IO.Path]::GetFullPath($DestinationPath)
     $dir = [System.IO.Path]::GetDirectoryName($resolvedDest)
